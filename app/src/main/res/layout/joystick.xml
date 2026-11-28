@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:custom="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <io.github.controlwear.virtual.joystick.android.JoystickView
+        android:id="@+id/joystickView_right"
+        android:layout_width="108dp"
+        android:layout_height="108dp"
+        android:layout_margin="20dp"
+        custom:JV_borderWidth="6dp"
+        custom:JV_backgroundColor="#CC172522"
+        custom:JV_borderColor="#FF64F4C6"
+        custom:JV_buttonColor="#FF64F4C6" />
+</RelativeLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#64F4C6</color>
+    <color name="on_primary">#00372A</color>
+    <color name="secondary">#9CCFBE</color>
+    <color name="surface">#0B1312</color>
+    <color name="on_surface">#DCE8E2</color>
+    <color name="surface_variant">#172522</color>
+    <color name="on_surface_variant">#B4C8BE</color>
+    <color name="ic_launcher_background">#071310</color>
+    <color name="splash_background">#071310</color>
+</resources>

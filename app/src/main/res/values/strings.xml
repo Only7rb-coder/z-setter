@@ -1,0 +1,81 @@
+<resources>
+    <string name="app_name">Z Setter</string>
+    <string name="xposed_desc">User-controlled location overrides for LSPosed, by MARO_ROOT.</string>
+    <string name="search">Search a place or enter latitude, longitude</string>
+    <string name="address">Saved location</string>
+    <string name="favorites">Favorites</string>
+    <string name="favorites_empty">No favorites yet. Select a point on the map and tap the heart to save it.</string>
+    <string name="address_not_found">Address not found. Try a more specific search.</string>
+    <string name="geocoder_unavailable">Place search is unavailable on this device. You can enter coordinates instead.</string>
+    <string name="cant_save">Couldn’t save favorite</string>
+    <string name="location_set">Location override active</string>
+    <string name="title">Location status</string>
+    <string name="des">Shows the current Z Setter override status</string>
+    <string name="location_unset">Location override stopped</string>
+    <string name="no_internet">No internet connection</string>
+    <string name="getlocation_desc">Use current location</string>
+    <string name="addfavorite_desc">Save selected location</string>
+    <string name="status_ready">Ready — select a point on the map</string>
+    <string name="status_active">Override active for enabled Xposed scopes</string>
+    <string name="set_location">Set location</string>
+    <string name="stop_location">Stop override</string>
+    <string name="location_permission_required">Location permission is needed to find your current position. You can still select a map point manually.</string>
+    <string name="turn_on_location">Turn on device location to use your current position</string>
+    <string name="location_unavailable">Current location is unavailable. Select a point on the map instead.</string>
+    <string name="invalid_coordinates">Enter valid latitude and longitude values</string>
+
+    <string name="error_xposed_module_missing">Xposed module is not enabled</string>
+    <string name="error_xposed_module_missing_desc">The map and favorites work normally, but location overrides require Z Setter to be enabled in LSPosed with the intended apps selected in its scope. Changes apply only on your authorized device.</string>
+
+    <string name="about">About Z Setter</string>
+    <string name="version_format">Version %1$s</string>
+    <string name="developer_credit">Developed by MARO_ROOT\nTelegram: @MARO_ROOT</string>
+    <string name="about_info">A modern, user-controlled location setter for LSPosed and compatible Xposed environments.\n\nBased on android-gps-setter by @jqssun and GpsSetter by @Android1500. Licensed under GNU GPL v3; original copyright and license notices are preserved.</string>
+
+    <string name="download_manager_description">Downloading Z Setter release APK</string>
+    <string name="update_button">Download update</string>
+    <string name="update_available">Z Setter update available</string>
+    <string name="bs_update_download_failed">Update download failed. Try again later.</string>
+    <string name="later">Later</string>
+    <string name="app_update_failed">Unable to open the downloaded update</string>
+
+    <string name="add_fav_dialog_title">Save selected location</string>
+    <string name="dialog_button_add">Save</string>
+    <string name="location_not_select">Select a location on the map first</string>
+    <string name="save">Favorite saved</string>
+
+    <string name="xposed">Location override</string>
+    <string name="settings">Settings</string>
+    <string name="settings_of_accuracy">Reported accuracy</string>
+    <string name="preference_category_general">General</string>
+    <string name="enter_valid_input">Enter a value from 0.1 to 10,000 meters</string>
+    <string name="delete_favorite_item">Delete favorite</string>
+    <string name="title_activity_settings">Z Setter settings</string>
+    <string name="check_update">Check for updates</string>
+    <string name="check_update_summary">Check the official Z Setter GitHub release feed</string>
+    <string name="enable_joystick">On-screen joystick</string>
+    <string name="enable_joystick_summary">Adjust an active override with a floating joystick</string>
+    <string name="joystick_enabled">Joystick is active</string>
+    <string name="joystick_requires_location">Start a location override before enabling the joystick</string>
+    <string name="overlay_permission_required">Allow display over other apps, then enable the joystick again</string>
+    <string name="joystick_failed">Unable to display the joystick. Check overlay permission.</string>
+    <string name="advanced_hook">Hook system location</string>
+    <string name="advanced_summary">Also override supported system-server location APIs</string>
+    <string name="random_position">Random nearby position</string>
+    <string name="random_position_summary">Slightly vary the selected coordinates on each update</string>
+    <string name="map_type">Map type</string>
+    <string name="map_type_dialog">Choose map type</string>
+    <string name="drawer_open">Open navigation</string>
+    <string name="drawer_close">Close navigation</string>
+    <string name="dark_theme">Theme</string>
+
+    <string name="control_panel">ZRoot Control Center</string>
+    <string name="drawer_subtitle">MARO_ROOT • ZRoot ecosystem</string>
+    <string name="control_panel_subtitle">Z Setter is part of the ZRoot ecosystem by MARO_ROOT.</string>
+    <string name="control_panel_status">EXTERNAL WEB PANEL</string>
+    <string name="control_panel_features">The web panel provides administrator sign-in, license and device management, user controls, audit records, and release-feed publishing.</string>
+    <string name="control_panel_integration_details">Z Setter opens the real panel in your browser. The current panel exposes only an authenticated Supabase administrator endpoint; it does not publish a public Android API, app deep link, or anonymous update endpoint. No cloud connection is claimed inside the app.</string>
+    <string name="control_panel_security">Your Supabase keys, administrator session, device details, and location settings are not shared with Z Setter. Sign in only on the official panel page.</string>
+    <string name="open_control_panel">Open official control panel</string>
+    <string name="no_browser">No browser is available to open the control panel</string>
+</resources>

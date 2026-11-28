@@ -1,0 +1,17 @@
+.DS_Store
+.idea
+*.iml
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.gradle
+.kotlin
+/build
+**/build/
+/captures
+.externalNativeBuild
+.cxx
+.toolchain/
+.gradle-home/
+.android-build/

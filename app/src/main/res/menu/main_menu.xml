@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/get_favorite" android:icon="@drawable/ic_outline_favorite_list" android:title="@string/favorites" />
+    <item android:id="@+id/control_panel" android:icon="@drawable/ic_control_panel" android:title="@string/control_panel" />
+    <item android:id="@+id/settings" android:icon="@drawable/ic_outline_settings_24" android:title="@string/settings" />
+    <item android:id="@+id/about" android:icon="@drawable/ic_outline_info_24" android:title="@string/about" />
+</menu>

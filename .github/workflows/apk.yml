@@ -1,0 +1,44 @@
+name: Build and test
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run unit tests
+        run: ./gradlew testFossDebugUnitTest testFullDebugUnitTest --stacktrace
+
+      - name: Build development APKs
+        run: ./gradlew assembleFossDebug assembleFullDebug --stacktrace
+        env:
+          MAPS_API_KEY: ''
+          Z_SETTER_UNIVERSAL_APK: 'true'
+
+      - name: Upload development APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: z-setter-debug-apks
+          path: app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,16 @@
+Z Setter is a user-controlled Android location-setting utility for LSPosed and compatible Xposed environments. Select a point on a map, enter exact coordinates, save favorites, optionally randomize nearby locations, and adjust the point with a joystick overlay.
+
+Features:
+- Map and exact-coordinate location selection
+- Saved favorites with double-precision coordinates
+- Current-location permission and provider checks
+- Optional random location and joystick overlay
+- FOSS MapLibre/microG and full Google Maps/GMS flavors
+- Light and dark themes and adaptive launcher icons
+- External-browser access to the ZRoot Control Center
+
+Requires Android 8.1 or later. Normal Xposed use requires root and LSPosed or a compatible framework. LSPatch compatibility depends on its tooling and the selected application.
+
+The control panel currently has no public Android API or deep-link contract, so the app provides external-browser navigation without claiming cloud sync, authentication, licensing, or remote control.
+
+Z Setter is maintained for MARO_ROOT as a GPL-3.0 fork of jqssun/android-gps-setter and Android1500/GpsSetter. Use only on devices and applications you are authorized to test.

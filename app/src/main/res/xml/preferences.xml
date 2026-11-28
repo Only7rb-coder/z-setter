@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceCategory android:title="@string/preference_category_general">
+        <DropDownPreference
+            android:defaultValue="-1"
+            android:entries="@array/theme_texts"
+            android:entryValues="@array/theme_values"
+            android:icon="@drawable/ic_dark_mode"
+            android:key="dark_theme"
+            android:summary="%s"
+            android:title="@string/dark_theme" />
+        <DropDownPreference
+            android:defaultValue="1"
+            android:dialogTitle="@string/map_type_dialog"
+            android:entries="@array/map_type"
+            android:entryValues="@array/map_value"
+            android:icon="@drawable/ic_map_type"
+            android:key="map_type"
+            android:summary="%s"
+            android:title="@string/map_type" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:icon="@drawable/ic_update"
+            android:key="update_enabled"
+            android:summary="@string/check_update_summary"
+            android:title="@string/check_update" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_joystick"
+            android:key="joystick_enabled"
+            android:summary="@string/enable_joystick_summary"
+            android:title="@string/enable_joystick" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/xposed">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_advanced_hook"
+            android:key="system_hooked"
+            android:summary="@string/advanced_summary"
+            android:title="@string/advanced_hook" />
+        <EditTextPreference
+            android:defaultValue="10"
+            android:icon="@drawable/ic_accuracy"
+            android:key="accuracy_level"
+            android:summary="10 m"
+            android:title="@string/settings_of_accuracy" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_random_position"
+            android:key="random_position"
+            android:summary="@string/random_position_summary"
+            android:title="@string/random_position" />
+    </PreferenceCategory>
+</PreferenceScreen>
