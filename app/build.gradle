@@ -19,16 +19,16 @@ def keyPassword = System.getenv('Z_SETTER_KEY_PASSWORD')
 def hasReleaseSigning = storeFile && storePassword && keyAlias && keyPassword
 
 android {
-    namespace 'io.github.jqssun.gpssetter'
+    namespace 'com.maroroot.zsetter'
     compileSdk 35
     buildToolsVersion '35.0.0'
 
     defaultConfig {
-        applicationId 'io.github.jqssun.gpssetter'
+        applicationId 'com.maroroot.zsetter'
         minSdk 27
         targetSdk 35
-        versionCode 7
-        versionName '1.0.0'
+        versionCode 8
+        versionName '1.1.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         buildConfigField 'String', 'CONTROL_PANEL_URL', '"https://only7rb-coder.github.io/zroot-control-center/"'
         buildConfigField 'String', 'UPDATE_REPOSITORY', '"Only7rb-coder/z-setter"'

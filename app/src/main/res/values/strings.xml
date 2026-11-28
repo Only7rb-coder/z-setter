@@ -40,6 +40,7 @@
     <string name="app_update_failed">Unable to open the downloaded update</string>
 
     <string name="add_fav_dialog_title">Save selected location</string>
+    <string name="favorite_name_hint">Favorite name (optional)</string>
     <string name="dialog_button_add">Save</string>
     <string name="location_not_select">Select a location on the map first</string>
     <string name="save">Favorite saved</string>

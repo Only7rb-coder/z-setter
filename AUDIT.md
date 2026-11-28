@@ -1,123 +1,81 @@
-# Z Setter 1.0.0 audit and delivery report
+# Z Setter 1.1.0 audit and delivery report
 
 ## Scope
 
-This report covers the transformation of `jqssun/android-gps-setter` at upstream commit `0577d8e` into Z Setter 1.0.0 (version code 7), credited to MARO_ROOT. The upstream application ID `io.github.jqssun.gpssetter` is retained for package/signature compatibility; user-facing branding is Z Setter.
+This report covers Z Setter **1.1.0 (version code 8)**, maintained for **MARO_ROOT**, based on the previously delivered 1.0.0 fork of `jqssun/android-gps-setter`. The application ID and internal namespace are now **`com.maroroot.zsetter`**. This intentionally replaces the 1.0.0 identity `io.github.jqssun.gpssetter`; Android will treat 1.1.0 as a separate application, not a signature-compatible upgrade. Users must uninstall the old package or install the new one separately, enable it in LSPosed, reconfigure scope, and recreate settings/favorites.
 
-The audit covered Gradle and wrapper configuration, dependencies, manifests, Xposed entry points and hooks, activities and view models, favorites/Room persistence, preferences, update download/install flow, notifications, joystick service, utility extensions, layouts, themes, icons, store metadata, and CI publication configuration. The ZRoot Control Center's delivered web source was inspected before choosing an integration route.
+The review covered source/package references, Xposed entry points, hook compatibility, settings reloads, random coordinates, notifications, backup policy, layouts/resources, launcher/adaptive/monochrome artwork, tests, build variants, release outputs, store metadata, and artifact identity/integrity.
 
-## Original findings and implemented fixes
+## Findings and fixes in 1.1.0
 
-### Location and map behavior
+### Correctness and compatibility
 
-- Corrected inverted favorite-selection behavior and removed unsafe map-state assertions.
-- Preserved coordinates as `Double` end to end instead of truncating them through `Float`.
-- Added finite/world-bounds validation and a tested coordinate parser/formatter.
-- Coordinate-pair search now works offline; only place-name geocoding requires network access.
-- Added current-location permission and provider-enabled checks, modern fused-location requests, failure callbacks, and lifecycle cleanup.
-- FOSS uses MapLibre demo tiles without an embedded token and exposes only its supported Standard map type. Full builds use Google Maps and require the builder's own `MAPS_API_KEY`.
+- Added an explicit Android 13+ notification-permission check, notification-enabled check, and `SecurityException` handling around dispatch.
+- Guarded `HiddenApiBypass.invoke()` to API 28+, with an Xposed reflection fallback on API 27; failures are contained and logged without coordinates.
+- Replaced asymmetric random integer offsets with symmetric, bounded uniform east/north offsets. Added coordinate validation and a safe base-coordinate fallback at polar latitudes where longitude scaling is unstable.
+- Added a single `XSharedPreferences.reload()` snapshot per location update so started state, coordinates, randomization, system-hook state, and accuracy come from one settings generation.
+- Hardened semantic-version parsing against signed, empty, malformed, and overflowing numeric components while retaining suffix handling.
 
-### Favorites, lifecycle, and resource handling
+### Resources, privacy, and UX
 
-- Moved Room writes off the main thread and exposed favorites through lifecycle-aware Flow collection.
-- Removed repeated favorite observers and corrected empty-list and deletion behavior.
-- Enabled Room schema export at `app/schemas` for reviewable database evolution.
-- Closed DownloadManager cursors with `use`, unregistered receivers/observers, and cancelled collectors with dialog lifecycle.
+- Added Android 12+ data-extraction rules and pre-12 full-backup exclusions consistent with disabled backup.
+- Replaced the private AppCompat back resource with an app-owned vector.
+- Added favorite-name keyboard, hint/accessibility, single-line, and autofill behavior.
+- Removed root overdraw and genuinely unused resources; corrected the overscroll filename and obsolete launcher resource qualifier.
+- Documented the intentional FOSS/full map-array difference and the WindowManager-specific null-root joystick inflation instead of hiding unrelated lint findings.
+- Replaced the former green pin with an original midnight-gradient, cyan/violet folded-Z route monogram, orbit accents, matching splash artwork, and a legible monochrome icon.
 
-### Update security and reliability
+### Package migration
 
-- Replaced broken/inverted update comparisons with a tested semantic version comparator.
-- Constrained update assets to the configured Z Setter repository, installed flavor, supported ABI or universal APK, HTTPS URLs, safe APK filenames, and names not containing `unsigned`.
-- Removed unsafe asset `!!` assertions.
-- Validated the canonical download destination to prevent path traversal through an asset name.
-- Used the appropriate exported runtime receiver for DownloadManager's system completion broadcast; completion still verifies the actual download ID and status.
-- Restricted FileProvider paths to the update cache directory.
-- Fixed cancel-button dismissal and a race that could delete an APK immediately after handing it to Android's package installer. The installer performs the final APK signature verification.
-
-### Joystick, notifications, and permissions
-
-- Replaced joystick crash stubs with bounded coordinate movement and safe overlay creation/removal.
-- Added overlay and active-location prerequisites, service cleanup, and user-visible failure handling.
-- Added Android 13+ notification-permission handling and avoided notification calls when notifications are disabled.
-- Removed broad/obsolete external-storage and invalid overlay declarations. No root shell execution was added.
-- Disabled Android cloud backup for the app's location preferences to reduce coordinate/settings leakage.
-
-### Xposed and logging
-
-- Preserved the Xposed entry point and location-hook functionality while removing precise-coordinate logging.
-- Kept the module activation bridge and required R8 keep rules.
-- Z Setter reports inactive module status honestly; map/favorites remain usable without claiming that an override is active.
-
-### Build, dependencies, and publication safety
-
-- Updated to compile/target SDK 35, minimum SDK 27, JDK 17, stable AndroidX dependencies, and explicit Build Tools 35.0.0.
-- Corrected the nonexistent splash-screen dependency during the first real build.
-- Added optional environment-based release signing. No keystore, password, or token is embedded.
-- Added universal-only development builds (`Z_SETTER_UNIVERSAL_APK=true`) while retaining ABI split plus universal release APK support.
-- Replaced the old CI workflow, which could publish to `Xposed-Modules-Repo/io.github.jqssun.gpssetter`, with read-only CI that tests and builds only this repository.
-- Removed obsolete upstream screenshots/video metadata and updated F-Droid/Fastlane branding.
-- Added `.gitattributes`, expanded generated-file/secret ignores, and retained Gradle wrapper distribution checksum verification.
-
-## Rebranding and UX
-
-- App name, splash, about/developer credit, notification text, drawer, settings, store descriptions, and Xposed description now use Z Setter/MARO_ROOT.
-- Added an original vector Z/location-pin launcher identity, adaptive and monochrome icons, notification/panel icons, and a ZRoot-themed palette.
-- Added Material light/dark resources, edge-to-edge dashboard layouts, status text, coordinate readout, improved errors, favorites empty state, and native control-panel explanation screen.
-- Upstream attribution and GPL-3.0 license are preserved.
-
-## Control-panel integration evidence
-
-The inspected panel stores public Supabase configuration in `zroot.cloud.public-config` and calls `POST {supabaseUrl}/functions/v1/admin-api` with an `apikey`, administrator bearer token, and actions including `overview`, `list-licenses`, `list-devices`, `list-users`, `list-audit`, `list-releases`, and `publish-release`.
-
-That is an administrator workflow, not a public Android integration API. No anonymous update API, Android license endpoint, SDK, or app deep-link contract was found. Z Setter therefore opens `https://only7rb-coder.github.io/zroot-control-center/` in the external browser and clearly states its limitations. It does not collect the panel's administrator credentials or claim cloud sync, authentication, licensing, or remote control.
-
-A direct integration requires a documented, authenticated, least-privilege Android API or versioned deep-link contract on the panel side.
+- Migrated Gradle namespace/application ID, all Kotlin source and test packages, flavor sources, Xposed/Yuki entry points, hardcoded activation-hook class, ProGuard keep rules, and Room schema path to `com.maroroot.zsetter`.
+- Verified that preferences, FileProvider authority, and module activation derive from the new `BuildConfig.APPLICATION_ID`.
+- Searched source and executable metadata for the old package; only intentional migration notes retain the old identity.
 
 ## Build and test evidence
 
-Environment checks passed with portable JDK 17, Android SDK Platform 35, Build Tools 35.0.0, and platform tools inside the task workspace.
+The completed-project Android environment report passed with every required build check `ready`: JDK 17, Android SDK Platform 35, and Build Tools 35.0.0. ADB was present, but `adb devices -l` returned no attached devices and the emulator executable was not installed.
 
-Actual commands completed successfully:
+Successful commands/checks:
 
 ```bash
-./gradlew.bat assembleFossDebug
-./gradlew.bat assembleFullDebug
-./gradlew.bat testFossDebugUnitTest testFullDebugUnitTest --no-daemon --stacktrace
-./gradlew.bat assembleRelease bundleRelease --no-daemon --stacktrace
+./gradlew.bat clean lintFossDebug lintFullDebug testFossDebugUnitTest testFullDebugUnitTest
+# FOSS lint: 0 errors, 18 warnings
+# Full lint: 0 errors, 18 warnings
+# Unit tests: 12 per flavor, 24 executions; 0 failures/errors/skips
+
+# Official native-build wrapper, universal APK mode:
+:app:assembleFossDebug  -> BUILD_OK, package com.maroroot.zsetter
+:app:assembleFullDebug  -> BUILD_OK, package com.maroroot.zsetter
+
+./gradlew.bat assembleRelease bundleRelease
+# Both release APK/AAB variants, R8, resource shrinking, and lint-vital passed.
 ```
 
-Universal debug packaging used `Z_SETTER_UNIVERSAL_APK=true`. Both final debug builds produced `BUILD_OK` receipts:
+The 18 lint warnings in each flavor are dependency-update notices plus the existing long settings-vector path. They are not lint errors. MapLibre marker deprecation compiler warnings also remain; the deprecated API is still available and compiled successfully. No lint baseline was introduced.
 
-- FOSS: `947ce9df8326ead496b7bf734995d2a9d8535a025c8fb6f6f65bbe99bfbc5a8a`
-- Full: `5085da46ad2b8428e2d0b509b3f306e246dc03bbe5e497756f7f215e2d6098ec`
+Test coverage now includes world bounds, malformed/non-finite coordinates, whitespace parsing, locale-stable formatting, 250 seeded randomization bounds checks per flavor, polar/zero/NaN-radius fallbacks, newer/same/older versions, build/prerelease suffixes, and malformed/signed/overflowing versions.
 
-Unit-test XML reports show five tests per flavor, ten executions total, with zero failures, errors, or skips. They cover coordinate bounds/parsing and newer/same/older/malformed version comparisons.
+## Artifact verification
 
-Release builds completed R8 minification, resource shrinking, and `lintVitalFossRelease` / `lintVitalFullRelease`. The MapLibre marker APIs remain deprecated but available; this is a compiler warning, not a failed build.
+All six current artifacts pass ZIP integrity checks. Static APK inspection confirms package `com.maroroot.zsetter`, label `Z Setter`, version code `8`, and version names `1.1.0` / `1.1.0-full`.
 
-Static artifact inspection confirmed:
+- FOSS debug SHA-256: `5b361fe08302ce80e5bd7c8dc9eb88b49590d09325d298d629d93937d6f9f192`
+- Full debug SHA-256: `48dd2c219037057219a54bf28c15c9d6b325833a5fa0d0069faa6924c63c4862`
+- FOSS unsigned APK: `795b82dade8d68700bb219c77d19931e611b41642c8daef247eec89c566c7a18`
+- Full unsigned APK: `024b69b73b1bf6c5498d041c4fd5c8ca770bff5e5ae08a0479f21ee18a7a8e1b`
+- FOSS unsigned AAB: `803885c3886202bac22e8c93528d757c2d5f0f818b913719cb39147e7fb768a2`
+- Full unsigned AAB: `52f02ba7767e812e68efd4ae2460f89ff1b6cce1ff98faef1c5556e9d31787e1`
 
-- Application label `Z Setter`.
-- Package `io.github.jqssun.gpssetter`.
-- Version code 7; FOSS version name 1.0.0 and full version name 1.0.0-full.
-- Minimum API 27, target/compile API 35.
-- Debug APKs verify with APK Signature Scheme v2 and certificate `CN=Android Debug`.
-- Release APKs do not pass signature verification, as expected for unsigned artifacts.
-- Release AABs contain no JAR signature entries.
-- Every delivered APK/AAB passes ZIP integrity checking.
+Both debug APKs verify with APK Signature Scheme v2 and certificate `CN=Android Debug`. Both release APKs correctly fail signature verification because they are unsigned. Neither AAB contains JAR signature entries. The artifact manifest records per-file evidence.
 
-## Untested behavior and limitations
+## Limitations
 
-No attached device or existing AVD was available (`adb devices -l` returned no devices; emulator inventory returned no devices or AVDs). Therefore no runtime, rendered-UI, screenshot, instrumentation, physical GPS, notification-permission prompt, overlay, browser handoff, package-installer, root, LSPosed/LSPatch, or Xposed-hook acceptance test was performed. Compilation and static inspection do not establish those behaviors.
-
-Additional limitations:
-
-- FOSS map tiles and place-name search need network access; the MapLibre demo tile service is not a guaranteed production tile SLA.
-- The supplied full debug APK was compiled without a Google Maps key. Rebuild with your own `MAPS_API_KEY` for a functional full-flavor map.
-- Release outputs are unsigned and are not production releases or installable signed release APKs.
-- Debug APKs are development-only and cannot replace an upstream or production installation signed with another key without Android's normal signature-mismatch handling.
-- No GitHub production release or production download URL is claimed without the owner's signing key.
+- No physical device or emulator was available. Runtime UI, GPS, notification prompt, overlay, browser handoff, package installer, root, LSPosed/LSPatch, and actual Xposed behavior remain unverified.
+- The full debug APK was built without `MAPS_API_KEY`; provide a key for functional Google Maps. FOSS map tiles and place-name geocoding require network access.
+- Debug APKs are development builds, not production releases. Release APK/AAB outputs are unsigned compile-verification artifacts and must not be published as production downloads.
+- The new package has a new preference filename and app data directory; old settings/favorites do not carry over automatically.
+- No production signing key, GitHub production release, tag, or signed production download URL is claimed.
 
 ## Remaining release steps
 
-Provide an existing authorized keystore through the four `Z_SETTER_*` environment variables documented in README.md, rebuild, verify the signed APKs, perform device/LSPosed acceptance testing, then tag and publish the signed release. Never commit the keystore or passwords.
+Perform on-device LSPosed acceptance testing, provide an authorized keystore through the documented `Z_SETTER_*` environment variables, rebuild and verify signed artifacts, then tag/publish a production release. Keep all credentials outside Git.
