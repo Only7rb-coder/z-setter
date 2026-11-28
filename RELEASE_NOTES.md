@@ -1,73 +1,58 @@
-# Z Setter 1.1.0 release notes
+# Z Setter 1.1.1 hotfix release notes
 
-- Version: **1.1.0**
-- Version code: **8**
+- Version: **1.1.1**
+- Version code: **9**
 - Package: **`com.maroroot.zsetter`**
 - Maintainer credit: **MARO_ROOT**
 
-## Highlights
+## Fixed failures
 
-- New MARO_ROOT package identity across the app, Xposed entry points, tests, ProGuard rules, and Room schema.
-- Completely redesigned midnight cyan/violet folded-Z launcher, adaptive/monochrome icons, and splash artwork.
-- Fixed Android 8.1 hidden-API compatibility and Android 13+ notification dispatch checks.
-- Fixed asymmetric/polar random offsets and made settings snapshots consistent per location update.
-- Stronger version parsing, backup exclusions, favorite input accessibility, and resource cleanup.
-- Expanded tests from 5 to 12 per flavor.
+1. **Blank Full-variant map:** inspection of the previously delivered 1.1.0 Full APK confirmed `com.google.android.geo.API_KEY` had an empty value. The 1.1.1 Full build now displays a clear missing-key message instead of a blank map. Use the FOSS APK for the ready-to-use map, or rebuild Full with `MAPS_API_KEY`. Exact-coordinate entry remains available without a Google Maps key.
+2. **Settings not shared with hooked apps:** `MODE_WORLD_READABLE` can be denied, and the former silent private-preferences fallback could still report success. Z Setter now detects that state, refuses false activation, saves with synchronous `commit()`, and shows a persistent LSPosed/settings-sharing error.
+3. **`Location.set(Location)` changed the wrong object:** the hook replaced the source argument rather than updating the destination on which `set()` was called. It now copies metadata into the destination and applies the override without mutating the source or recursively calling the hooked method.
 
-## Important installation change
+The hook also emits one bounded LSPosed diagnostic per package containing `preferenceFileReadable=true/false`. It does not log coordinates.
 
-This release intentionally does **not** upgrade the 1.0.0 package `io.github.jqssun.gpssetter` in place. Uninstall the old app or keep it as a separate installation. Enable `com.maroroot.zsetter` in LSPosed, configure its scope again, and recreate preferences/favorites; app data does not migrate automatically.
+## Install and verify
 
-Android 8.1 (API 27) or later is required. Location overrides require LSPosed or a compatible Xposed environment and an authorized configured scope.
+Use **`Z-Setter-1.1.1-foss-debug.apk`** for the recommended development hotfix. This is signed with the local Android debug certificate and can upgrade the earlier debug build with the same certificate. It is not a production-signed release.
+
+1. Install the FOSS hotfix and keep package `com.maroroot.zsetter` enabled in LSPosed.
+2. Configure only the intended application scope, then force-stop Z Setter and the scoped apps.
+3. Reopen Z Setter. If a sharing/setup error remains visible, follow it instead of assuming the override is active.
+4. Enter exact coordinates or select a map point, tap **Set location**, then force-stop and reopen the scoped test app.
+5. If it still fails, provide the LSPosed lines containing `Z Setter:` and `preferenceFileReadable=` from both Z Setter and the scoped app. Do not include location coordinates or private app data.
 
 ## Validation
 
-- FOSS/full debug lint: **0 errors** each; 18 warnings each, limited to dependency-update notices and the existing settings-vector path.
-- Unit tests: **24 executions** total; **0 failures, 0 errors, 0 skips**.
-- FOSS/full debug builds: passed with `BUILD_OK` receipts.
-- FOSS/full release APK/AAB, R8, shrinking, and lint-vital: passed.
-- APK identity: `com.maroroot.zsetter`, version code 8, label `Z Setter`.
-- Debug APK v2 signatures and all ZIP integrity checks: passed.
-- Runtime/device/Xposed/UI testing: not performed; no device or emulator was available.
-- Release signing: not configured; release outputs are unsigned and are not production releases.
-
-See AUDIT.md for complete evidence and limitations.
-
-## Development APK installation
-
-The debug APKs are development builds. On an authorized test device:
-
-```bash
-adb install Z-Setter-1.1.0-foss-debug.apk
-```
-
-Or transfer the APK to the phone and open it. The full debug APK was built without `MAPS_API_KEY`; rebuild with your own key for Google Maps. The FOSS flavor needs internet for map tiles and place-name geocoding.
+- Unit tests: **14 per flavor, 28 executions total; 0 failures, 0 errors, 0 skips**. New Robolectric regressions cover denied preference sharing and destination/source location behavior.
+- Lint: **0 errors**; 20 warnings in FOSS and 19 in Full, consisting of dependency-update notices and existing resource/vector notices.
+- Official Android build wrapper: FOSS and Full universal debug APKs returned `BUILD_OK` and package `com.maroroot.zsetter`.
+- Release APK/AAB builds, R8, resource shrinking, and lint-vital: passed.
+- APK identity: version code 9; version names `1.1.1` and `1.1.1-full`; label `Z Setter`.
+- Both debug APKs verify with APK Signature Scheme v2 and certificate `CN=Android Debug`.
+- All six artifacts pass ZIP integrity; every APK contains `assets/xposed_init` naming `com.maroroot.zsetter.xposed.HookEntry`.
+- No device was attached. Actual LSPosed behavior, GPS effects, UI rendering, overlays, and map networking on the user's device remain unverified until installation and acceptance testing.
 
 ## Artifact SHA-256
 
 ### Debug-signed development APKs
 
-- FOSS: `5b361fe08302ce80e5bd7c8dc9eb88b49590d09325d298d629d93937d6f9f192`
-- Full: `48dd2c219037057219a54bf28c15c9d6b325833a5fa0d0069faa6924c63c4862`
+- FOSS: `23cb1cbd541674483775e83c651e8af804e7f819af8dbf03322b15701af776e9`
+- Full: `ed43c808a30b29eb88b6147cdb237a267c71a20048fe7c4fed36f6be71715ce0`
 
-### Unsigned compile-verification artifacts
+### Unsigned compile-verification artifacts — not production downloads
 
-- FOSS APK: `795b82dade8d68700bb219c77d19931e611b41642c8daef247eec89c566c7a18`
-- Full APK: `024b69b73b1bf6c5498d041c4fd5c8ca770bff5e5ae08a0479f21ee18a7a8e1b`
-- FOSS AAB: `803885c3886202bac22e8c93528d757c2d5f0f818b913719cb39147e7fb768a2`
-- Full AAB: `52f02ba7767e812e68efd4ae2460f89ff1b6cce1ff98faef1c5556e9d31787e1`
+- FOSS APK: `da5624f58a5e3d05546ef097565786a8590b28410aa13a7cca3aed0daa7df31a`
+- Full APK: `1b49348cd27dcc364639347d487645e88db8b38ae23e62eaf832b367012f1916`
+- FOSS AAB: `b36576b6dd076c7854025e288c28f4ab78acaa092dd4113405f1e1c0167cb562`
+- Full AAB: `479ea732252e692129017f7d8967e1d598872bba3e29243d887d137b9be0fb28`
 
-## Production signing
+## Package migration and production signing
 
-No production release is published without the owner's signing key and runtime acceptance. After supplying the four documented `Z_SETTER_*` variables, run:
+Version 1.1.x intentionally does not upgrade 1.0.0 package `io.github.jqssun.gpssetter` in place. Enable `com.maroroot.zsetter` separately and recreate its settings and favorites.
 
-```bash
-export Z_SETTER_UNIVERSAL_APK=true
-./gradlew testFossDebugUnitTest testFullDebugUnitTest
-./gradlew assembleRelease bundleRelease
-```
-
-Verify signed outputs with `apksigner`, test them on an authorized LSPosed device, then tag `v1.1.0` and publish only the signed production assets. Never attach the unsigned compile-verification artifacts as a production release.
+No production signing key or signed production release is claimed. Unsigned release outputs exist only to verify release compilation. Before a production release, supply the documented `Z_SETTER_*` signing variables, rebuild and verify the signed artifacts, and perform on-device LSPosed acceptance testing.
 
 ## Credits and license
 

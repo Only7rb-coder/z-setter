@@ -21,12 +21,21 @@ object PrefManager {
     private const val ENABLE_UPDATE = "update_enabled"
     private const val ENABLE_JOYSTICK = "joystick_enabled"
 
+    private var preferenceSharingAvailable = true
+
+    val isPreferenceSharingAvailable: Boolean
+        get() {
+            pref
+            return preferenceSharingAvailable
+        }
+
     private val pref: SharedPreferences by lazy {
         val prefsFile = "${BuildConfig.APPLICATION_ID}_prefs"
         try {
             @Suppress("DEPRECATION")
             gsApp.getSharedPreferences(prefsFile, Context.MODE_WORLD_READABLE)
         } catch (_: SecurityException) {
+            preferenceSharingAvailable = false
             gsApp.getSharedPreferences(prefsFile, Context.MODE_PRIVATE)
         }
     }
@@ -73,13 +82,12 @@ object PrefManager {
         set(value) = pref.edit().putBoolean(ENABLE_JOYSTICK, value).apply()
 
     fun update(start: Boolean, latitude: Double, longitude: Double): Boolean {
-        if (!LocationCoordinates.isValid(latitude, longitude)) return false
-        pref.edit()
+        if (!LocationCoordinates.isValid(latitude, longitude) || !isPreferenceSharingAvailable) return false
+        return pref.edit()
             .putString(LATITUDE, latitude.toString())
             .putString(LONGITUDE, longitude.toString())
             .putBoolean(START, start)
-            .apply()
-        return true
+            .commit()
     }
 
     private fun readDouble(key: String, defaultValue: Double): Double {

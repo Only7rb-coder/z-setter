@@ -18,6 +18,8 @@ class Xshare {
         val accuracy: String,
     )
 
+    fun isPreferenceFileReadable(): Boolean = runCatching { preferences.file.canRead() }.getOrDefault(false)
+
     /** Reload once so every value in a location update comes from the same generation. */
     fun snapshot(): Snapshot {
         preferences.reload()

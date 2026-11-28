@@ -90,7 +90,14 @@ Keep the keystore and passwords outside Git. Without these variables, release co
 4. Open Z Setter, grant only the permissions needed for the features you use, select a location, and tap **Start**.
 5. Verify the result with a location application you are authorized to test. Stop the setter when it is no longer needed.
 
-Version 1.1.0 uses **`com.maroroot.zsetter`** as both its application ID and internal namespace, carrying the MARO_ROOT credit. This is intentionally a new package identity rather than an in-place upgrade from 1.0.0 (`io.github.jqssun.gpssetter`). Uninstall the old package or keep it as a separate installation, then enable the new module in LSPosed and configure its scope again. Preferences and favorites do not migrate automatically.
+Version 1.1.1 uses **`com.maroroot.zsetter`** as both its application ID and internal namespace, carrying the MARO_ROOT credit. This is intentionally a new package identity rather than an in-place upgrade from 1.0.0 (`io.github.jqssun.gpssetter`). Uninstall the old package or keep it as a separate installation, then enable the new module in LSPosed and configure its scope again. Preferences and favorites do not migrate automatically.
+
+### 1.1.1 hotfix notes
+
+- The FOSS APK is the recommended ready-to-use variant. The Full APK still requires your own Google Maps key; without one it now displays an explanatory message instead of a blank map, while exact-coordinate entry remains available.
+- Z Setter now refuses to report an active override when Android denies cross-process preference sharing. Enable the module in LSPosed, force-stop Z Setter, reopen it, and follow the persistent on-screen setup message if one appears.
+- `Location.set(Location)` now updates the destination object without modifying the source, and override writes are committed synchronously before success is shown.
+- LSPosed logs include one line per hooked package with `preferenceFileReadable=true/false`; coordinates are never logged.
 
 ## Permissions
 
@@ -103,7 +110,7 @@ Version 1.1.0 uses **`com.maroroot.zsetter`** as both its application ID and int
 
 ## Project status and validation
 
-See [AUDIT.md](AUDIT.md) for audit findings, fixes, build evidence, test results, and known limitations. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for version 1.1.0 notes and signing status.
+See [AUDIT.md](AUDIT.md) for audit findings, fixes, build evidence, test results, and known limitations. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for version 1.1.1 notes and signing status.
 
 ## Credits and license
 

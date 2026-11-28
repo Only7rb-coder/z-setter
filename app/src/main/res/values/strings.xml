@@ -23,6 +23,9 @@
     <string name="turn_on_location">Turn on device location to use your current position</string>
     <string name="location_unavailable">Current location is unavailable. Select a point on the map instead.</string>
     <string name="invalid_coordinates">Enter valid latitude and longitude values</string>
+    <string name="error_preferences_unavailable">Settings sharing is unavailable. Enable Z Setter in LSPosed, force-stop it, and reopen it. Location overrides are disabled until sharing works.</string>
+    <string name="error_preferences_save">Android could not save the override settings. Check app storage and try again.</string>
+    <string name="error_maps_api_key_missing">Google Maps API key missing. Use the FOSS APK or rebuild with MAPS_API_KEY. Exact coordinates still work.</string>
 
     <string name="error_xposed_module_missing">Xposed module is not enabled</string>
     <string name="error_xposed_module_missing_desc">The map and favorites work normally, but location overrides require Z Setter to be enabled in LSPosed with the intended apps selected in its scope. Changes apply only on your authorized device.</string>

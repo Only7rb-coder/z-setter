@@ -242,6 +242,7 @@ abstract class BaseMapActivity : AppCompatActivity() {
 
     private fun observeModuleState() {
         viewModel.isXposed.observe(this) { active ->
+            updateStateUi()
             xposedDialog?.dismiss()
             xposedDialog = null
             if (!active) {
@@ -276,16 +277,44 @@ abstract class BaseMapActivity : AppCompatActivity() {
     }
 
     protected fun updateStateUi() {
-        val active = PrefManager.isStarted
+        val sharingAvailable = PrefManager.isPreferenceSharingAvailable
+        val active = sharingAvailable && PrefManager.isStarted
         binding.statusText.setText(if (active) R.string.status_active else R.string.status_ready)
         binding.startButton.visibility = if (active) View.GONE else View.VISIBLE
         binding.stopButton.visibility = if (active) View.VISIBLE else View.GONE
+        binding.moduleStatusText.visibility = if (sharingAvailable && viewModel.isXposed.value != false) {
+            View.GONE
+        } else {
+            View.VISIBLE
+        }
+        binding.moduleStatusText.setText(
+            if (!sharingAvailable) R.string.error_preferences_unavailable
+            else R.string.error_xposed_module_missing,
+        )
         if (active && PrefManager.isJoystickEnabled && Settings.canDrawOverlays(this)) {
             runCatching { startService(Intent(this, JoystickService::class.java)) }
                 .onFailure { Timber.w(it, "Unable to start joystick") }
         } else {
             stopService(Intent(this, JoystickService::class.java))
         }
+    }
+
+    protected fun updateOverride(start: Boolean, onSuccess: () -> Unit) {
+        if (!LocationCoordinates.isValid(lat, lon)) {
+            showToast(getString(R.string.invalid_coordinates))
+            return
+        }
+        if (!PrefManager.isPreferenceSharingAvailable) {
+            showToast(getString(R.string.error_preferences_unavailable))
+            updateStateUi()
+            return
+        }
+        if (!viewModel.update(start, lat, lon)) {
+            showToast(getString(R.string.error_preferences_save))
+            return
+        }
+        updateStateUi()
+        onSuccess()
     }
 
     protected fun updateCoordinateUi() {

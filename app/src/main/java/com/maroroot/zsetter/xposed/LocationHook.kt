@@ -57,16 +57,20 @@ object LocationHook {
 
     private fun fakeLocation(original: Location? = null, provider: String? = null): Location {
         updateLocation()
-        val location = original?.let(::Location) ?: Location(provider ?: LocationManager.GPS_PROVIDER).apply {
+        val location = original?.let {
+            Location(it.provider).also { destination ->
+                LocationOverrideApplier.apply(destination, it, newLat, newLng, accuracy)
+            }
+        } ?: Location(provider ?: LocationManager.GPS_PROVIDER).apply {
             time = System.currentTimeMillis()
             elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+            latitude = newLat
+            longitude = newLng
+            altitude = 0.0
+            speed = 0f
+            accuracy = this@LocationHook.accuracy
+            speedAccuracyMetersPerSecond = 0f
         }
-        location.latitude = newLat
-        location.longitude = newLng
-        location.altitude = 0.0
-        location.speed = 0f
-        location.accuracy = accuracy
-        location.speedAccuracyMetersPerSecond = 0f
         runCatching {
             if (Build.VERSION.SDK_INT >= 28) {
                 HiddenApiBypass.invoke(location.javaClass, location, "setIsFromMockProvider", false)
@@ -158,8 +162,10 @@ object LocationHook {
             object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
                     if (!shouldOverride(packageName)) return
-                    val original = param.args.getOrNull(0) as? Location
-                    param.args[0] = fakeLocation(original)
+                    val source = param.args.getOrNull(0) as? Location ?: return
+                    val destination = param.thisObject as? Location ?: return
+                    LocationOverrideApplier.apply(destination, source, newLat, newLng, accuracy)
+                    param.result = null
                 }
             },
         )

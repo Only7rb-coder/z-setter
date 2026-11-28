@@ -18,5 +18,8 @@ class HookEntry : IXposedHookLoadPackage {
             })
         }
         LocationHook.initHooks(lpparam)
+        XposedBridge.log(
+            "Z Setter: package=${lpparam.packageName}, preferenceFileReadable=${Xshare().isPreferenceFileReadable()}",
+        )
     }
 }

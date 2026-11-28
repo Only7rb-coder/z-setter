@@ -111,25 +111,22 @@ class MapActivity : BaseMapActivity(), OnMapReadyCallback, MapLibreMap.OnMapClic
         binding.addfavorite.setOnClickListener { addFavoriteDialog() }
         binding.getlocation.setOnClickListener { getLastLocation() }
         binding.startButton.setOnClickListener {
-            if (!viewModel.update(true, lat, lon)) {
-                showToast(getString(R.string.invalid_coordinates))
-                return@setOnClickListener
-            }
-            selectedPoint = LatLng(lat, lon)
-            if (::map.isInitialized) updateMarker(selectedPoint)
-            updateStateUi()
-            showToast(getString(R.string.location_set))
-            lifecycleScope.launch {
-                showStartNotification(selectedPoint.getAddress(getActivityInstance()))
+            updateOverride(true) {
+                selectedPoint = LatLng(lat, lon)
+                if (::map.isInitialized) updateMarker(selectedPoint)
+                showToast(getString(R.string.location_set))
+                lifecycleScope.launch {
+                    showStartNotification(selectedPoint.getAddress(getActivityInstance()))
+                }
             }
         }
         binding.stopButton.setOnClickListener {
-            viewModel.update(false, lat, lon)
-            marker?.remove()
-            marker = null
-            updateStateUi()
-            cancelNotification()
-            showToast(getString(R.string.location_unset))
+            updateOverride(false) {
+                marker?.remove()
+                marker = null
+                cancelNotification()
+                showToast(getString(R.string.location_unset))
+            }
         }
     }
 

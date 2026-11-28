@@ -48,6 +48,7 @@ class MainViewModel @Inject constructor(
     val getLat: Double get() = prefManager.getLat
     val getLng: Double get() = prefManager.getLng
     val isStarted: Boolean get() = prefManager.isStarted
+    val isPreferenceSharingAvailable: Boolean get() = prefManager.isPreferenceSharingAvailable
     val mapType: Int get() = prefManager.mapType
 
     val allFavList = favoriteRepository.favorites.stateIn(

@@ -15,6 +15,7 @@ import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
+import com.maroroot.zsetter.BuildConfig
 import com.maroroot.zsetter.R
 import com.maroroot.zsetter.utils.ext.getAddress
 import com.maroroot.zsetter.utils.ext.showToast
@@ -31,6 +32,12 @@ class MapActivity : BaseMapActivity(), OnMapReadyCallback, GoogleMap.OnMapClickL
     override fun hasMarker(): Boolean = marker?.isVisible == true
 
     override fun initializeMap() {
+        if (BuildConfig.MAPS_API_KEY.isBlank()) {
+            binding.mapError.setText(R.string.error_maps_api_key_missing)
+            binding.mapError.visibility = View.VISIBLE
+            binding.startButton.isEnabled = true
+            return
+        }
         val fragment = SupportMapFragment.newInstance()
         supportFragmentManager.beginTransaction().replace(R.id.map, fragment).commit()
         fragment.getMapAsync(this)
@@ -101,24 +108,21 @@ class MapActivity : BaseMapActivity(), OnMapReadyCallback, GoogleMap.OnMapClickL
         binding.addfavorite.setOnClickListener { addFavoriteDialog() }
         binding.getlocation.setOnClickListener { getLastLocation() }
         binding.startButton.setOnClickListener {
-            if (!viewModel.update(true, lat, lon)) {
-                showToast(getString(R.string.invalid_coordinates))
-                return@setOnClickListener
-            }
-            selectedPoint = LatLng(lat, lon)
-            if (::map.isInitialized) updateMarker(selectedPoint)
-            updateStateUi()
-            showToast(getString(R.string.location_set))
-            lifecycleScope.launch {
-                showStartNotification(selectedPoint.getAddress(getActivityInstance()))
+            updateOverride(true) {
+                selectedPoint = LatLng(lat, lon)
+                if (::map.isInitialized) updateMarker(selectedPoint)
+                showToast(getString(R.string.location_set))
+                lifecycleScope.launch {
+                    showStartNotification(selectedPoint.getAddress(getActivityInstance()))
+                }
             }
         }
         binding.stopButton.setOnClickListener {
-            viewModel.update(false, lat, lon)
-            marker?.isVisible = false
-            updateStateUi()
-            cancelNotification()
-            showToast(getString(R.string.location_unset))
+            updateOverride(false) {
+                marker?.isVisible = false
+                cancelNotification()
+                showToast(getString(R.string.location_unset))
+            }
         }
     }
 }

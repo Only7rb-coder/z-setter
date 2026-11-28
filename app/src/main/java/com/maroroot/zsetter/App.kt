@@ -10,7 +10,7 @@ lateinit var gsApp: App
     private set
 
 @HiltAndroidApp
-class App : Application() {
+open class App : Application() {
     override fun onCreate() {
         super.onCreate()
         gsApp = this

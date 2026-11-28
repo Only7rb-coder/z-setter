@@ -27,11 +27,12 @@ android {
         applicationId 'com.maroroot.zsetter'
         minSdk 27
         targetSdk 35
-        versionCode 8
-        versionName '1.1.0'
+        versionCode 9
+        versionName '1.1.1'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         buildConfigField 'String', 'CONTROL_PANEL_URL', '"https://only7rb-coder.github.io/zroot-control-center/"'
         buildConfigField 'String', 'UPDATE_REPOSITORY', '"Only7rb-coder/z-setter"'
+        buildConfigField 'String', 'MAPS_API_KEY', groovy.json.JsonOutput.toJson(mapsApiKey)
         manifestPlaceholders = [MAPS_API_KEY: mapsApiKey]
     }
 
@@ -143,6 +144,7 @@ dependencies {
     implementation 'com.github.lukkass222:virtual-joystick-android:1.13.5'
 
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
 }

@@ -1,81 +1,76 @@
-# Z Setter 1.1.0 audit and delivery report
+# Z Setter 1.1.1 hotfix audit and delivery report
 
-## Scope
+## Scope and evidence
 
-This report covers Z Setter **1.1.0 (version code 8)**, maintained for **MARO_ROOT**, based on the previously delivered 1.0.0 fork of `jqssun/android-gps-setter`. The application ID and internal namespace are now **`com.maroroot.zsetter`**. This intentionally replaces the 1.0.0 identity `io.github.jqssun.gpssetter`; Android will treat 1.1.0 as a separate application, not a signature-compatible upgrade. Users must uninstall the old package or install the new one separately, enable it in LSPosed, reconfigure scope, and recreate settings/favorites.
+This report covers **Z Setter 1.1.1 (version code 9)**, package **`com.maroroot.zsetter`**, maintained for **MARO_ROOT**. It follows the 1.1.0 rebrand and investigates two user screenshots showing a blank beige Google Map while the drawer and coordinate/search controls opened normally.
 
-The review covered source/package references, Xposed entry points, hook compatibility, settings reloads, random coordinates, notifications, backup policy, layouts/resources, launcher/adaptive/monochrome artwork, tests, build variants, release outputs, store metadata, and artifact identity/integrity.
+The 1.1.0 source and its actual delivered Full APK were inspected, along with the preference-sharing path and Xposed location hooks. `aapt dump xmltree` confirmed the old Full APK contained `com.google.android.geo.API_KEY` with `android:value=""`. `assets/xposed_init` correctly named `com.maroroot.zsetter.xposed.HookEntry`, so a missing Xposed entry point was not the cause of that map rendering failure.
 
-## Findings and fixes in 1.1.0
+No Android device was attached during this hotfix. Static inspection and tests establish the defects below, but cannot prove every device/LSPosed combination is fixed.
 
-### Correctness and compatibility
+## Root causes and fixes
 
-- Added an explicit Android 13+ notification-permission check, notification-enabled check, and `SecurityException` handling around dispatch.
-- Guarded `HiddenApiBypass.invoke()` to API 28+, with an Xposed reflection fallback on API 27; failures are contained and logged without coordinates.
-- Replaced asymmetric random integer offsets with symmetric, bounded uniform east/north offsets. Added coordinate validation and a safe base-coordinate fallback at polar latitudes where longitude scaling is unstable.
-- Added a single `XSharedPreferences.reload()` snapshot per location update so started state, coordinates, randomization, system-hook state, and accuracy come from one settings generation.
-- Hardened semantic-version parsing against signed, empty, malformed, and overflowing numeric components while retaining suffix handling.
+### 1. Full map rendered blank without an API key
 
-### Resources, privacy, and UX
+The Full APK was built with an empty Google Maps key. A blank map with the Google logo is consistent with that confirmed manifest state. Version 1.1.1 exposes `MAPS_API_KEY` through BuildConfig and displays a centered explanation when it is blank. It leaves exact-coordinate use available and no longer implies Google Maps is functional. FOSS remains the recommended ready-to-use variant.
 
-- Added Android 12+ data-extraction rules and pre-12 full-backup exclusions consistent with disabled backup.
-- Replaced the private AppCompat back resource with an app-owned vector.
-- Added favorite-name keyboard, hint/accessibility, single-line, and autofill behavior.
-- Removed root overdraw and genuinely unused resources; corrected the overscroll filename and obsolete launcher resource qualifier.
-- Documented the intentional FOSS/full map-array difference and the WindowManager-specific null-root joystick inflation instead of hiding unrelated lint findings.
-- Replaced the former green pin with an original midnight-gradient, cyan/violet folded-Z route monogram, orbit accents, matching splash artwork, and a legible monochrome icon.
+### 2. Preference sharing could fail silently
 
-### Package migration
+`PrefManager` caught `SecurityException` from deprecated `MODE_WORLD_READABLE` and silently used `MODE_PRIVATE`. Private app preferences are not thereby made available through the LSPosed `XSharedPreferences` channel. The old `update()` also used asynchronous `apply()` and returned success unconditionally, creating a cross-process visibility race and a false “Location override active” state.
 
-- Migrated Gradle namespace/application ID, all Kotlin source and test packages, flavor sources, Xposed/Yuki entry points, hardcoded activation-hook class, ProGuard keep rules, and Room schema path to `com.maroroot.zsetter`.
-- Verified that preferences, FileProvider authority, and module activation derive from the new `BuildConfig.APPLICATION_ID`.
-- Searched source and executable metadata for the old package; only intentional migration notes retain the old identity.
+The hotfix records sharing availability, uses synchronous `commit()` and returns its result, rejects override activation when sharing is unavailable, and distinguishes invalid coordinates, unavailable sharing, and storage failures. The main screen has a persistent error line rather than relying only on a toast or dismissible module dialog. The UI does not display active status when sharing is unavailable.
 
-## Build and test evidence
+A Robolectric test application deliberately throws `SecurityException` for world-readable preferences. The test verifies that sharing is reported unavailable, the write returns false, and started state is not set.
 
-The completed-project Android environment report passed with every required build check `ready`: JDK 17, Android SDK Platform 35, and Build Tools 35.0.0. ADB was present, but `adb devices -l` returned no attached devices and the emulator executable was not installed.
+### 3. `Location.set(Location)` targeted the source instead of the destination
 
-Successful commands/checks:
+The previous hook replaced `param.args[0]`, which is the source passed to `Location.set()`. Android's setter must update `param.thisObject`, the destination receiving the call. The hotfix introduces `LocationOverrideApplier`, manually copies source metadata without recursively invoking the hooked setter, writes the destination, preserves the source, and skips the original call with `param.result = null`.
+
+Normal copied fake locations use the same applier. Metadata includes provider, timestamps, base accuracy/altitude/speed/bearing fields, available accuracy fields, and extras before override coordinates, altitude, speed, and accuracy are applied. Removal methods introduced in API 33 are guarded for API 27–32 compatibility.
+
+A Robolectric regression verifies that the destination receives the override and the source coordinates and accuracy remain unchanged.
+
+### Diagnostics
+
+`HookEntry` logs one line per loaded package with package name and `preferenceFileReadable=true/false`. It does not log on every 80 ms location update and never logs coordinates. This provides concrete evidence at the app/Xposed settings boundary if device-specific trouble remains.
+
+## Regression process and final checks
+
+The new tests initially failed compilation because `isPreferenceSharingAvailable` and `LocationOverrideApplier` did not exist. After adding the APIs, the preference test reached a runtime failure while `update()` still returned success. The test environment was then corrected to simulate Android's security denial explicitly rather than assuming Robolectric rejects world-readable mode by default.
+
+Final successful command:
 
 ```bash
-./gradlew.bat clean lintFossDebug lintFullDebug testFossDebugUnitTest testFullDebugUnitTest
-# FOSS lint: 0 errors, 18 warnings
-# Full lint: 0 errors, 18 warnings
-# Unit tests: 12 per flavor, 24 executions; 0 failures/errors/skips
-
-# Official native-build wrapper, universal APK mode:
-:app:assembleFossDebug  -> BUILD_OK, package com.maroroot.zsetter
-:app:assembleFullDebug  -> BUILD_OK, package com.maroroot.zsetter
-
-./gradlew.bat assembleRelease bundleRelease
-# Both release APK/AAB variants, R8, resource shrinking, and lint-vital passed.
+./gradlew.bat lintFossDebug lintFullDebug testFossDebugUnitTest testFullDebugUnitTest --no-daemon
 ```
 
-The 18 lint warnings in each flavor are dependency-update notices plus the existing long settings-vector path. They are not lint errors. MapLibre marker deprecation compiler warnings also remain; the deprecated API is still available and compiled successfully. No lint baseline was introduced.
+- FOSS: 14 tests, 0 failures/errors/skips; lint 0 errors, 20 warnings.
+- Full: 14 tests, 0 failures/errors/skips; lint 0 errors, 19 warnings.
+- Total: 28 test executions, all passed.
+- Warnings are dependency-update notices and existing resource/vector notices. MapLibre marker deprecation compiler warnings remain; the APIs compile and are still available.
+- A fresh Android build-environment report had every required check `ready`: JDK 17, SDK Platform 35, Build Tools 35.0.0.
 
-Test coverage now includes world bounds, malformed/non-finite coordinates, whitespace parsing, locale-stable formatting, 250 seeded randomization bounds checks per flavor, polar/zero/NaN-radius fallbacks, newer/same/older versions, build/prerelease suffixes, and malformed/signed/overflowing versions.
+The official Android `native-build.sh` wrapper built universal FOSS and Full debug APKs separately with explicit flavor metadata. Both returned `BUILD_OK`, package `com.maroroot.zsetter`. An initial default-wrapper invocation compiled successfully but could not find unflavored `apk/debug/output-metadata.json`; this was a wrapper metadata-path mismatch, not a source build failure, and was corrected with the documented `--task`/`--metadata` arguments.
+
+`./gradlew.bat assembleRelease bundleRelease --no-daemon` also passed, including R8, resource shrinking, and release lint-vital.
 
 ## Artifact verification
 
-All six current artifacts pass ZIP integrity checks. Static APK inspection confirms package `com.maroroot.zsetter`, label `Z Setter`, version code `8`, and version names `1.1.0` / `1.1.0-full`.
+All six 1.1.1 artifacts pass ZIP integrity. Every APK contains `assets/xposed_init` with `com.maroroot.zsetter.xposed.HookEntry`. Static APK inspection confirms package `com.maroroot.zsetter`, version code `9`, label `Z Setter`, and version names `1.1.1` / `1.1.1-full`.
 
-- FOSS debug SHA-256: `5b361fe08302ce80e5bd7c8dc9eb88b49590d09325d298d629d93937d6f9f192`
-- Full debug SHA-256: `48dd2c219037057219a54bf28c15c9d6b325833a5fa0d0069faa6924c63c4862`
-- FOSS unsigned APK: `795b82dade8d68700bb219c77d19931e611b41642c8daef247eec89c566c7a18`
-- Full unsigned APK: `024b69b73b1bf6c5498d041c4fd5c8ca770bff5e5ae08a0479f21ee18a7a8e1b`
-- FOSS unsigned AAB: `803885c3886202bac22e8c93528d757c2d5f0f818b913719cb39147e7fb768a2`
-- Full unsigned AAB: `52f02ba7767e812e68efd4ae2460f89ff1b6cce1ff98faef1c5556e9d31787e1`
+- FOSS debug: 51,366,389 bytes; SHA-256 `23cb1cbd541674483775e83c651e8af804e7f819af8dbf03322b15701af776e9`
+- Full debug: 8,476,956 bytes; SHA-256 `ed43c808a30b29eb88b6147cdb237a267c71a20048fe7c4fed36f6be71715ce0`
+- FOSS unsigned APK: `da5624f58a5e3d05546ef097565786a8590b28410aa13a7cca3aed0daa7df31a`
+- Full unsigned APK: `1b49348cd27dcc364639347d487645e88db8b38ae23e62eaf832b367012f1916`
+- FOSS unsigned AAB: `b36576b6dd076c7854025e288c28f4ab78acaa092dd4113405f1e1c0167cb562`
+- Full unsigned AAB: `479ea732252e692129017f7d8967e1d598872bba3e29243d887d137b9be0fb28`
 
-Both debug APKs verify with APK Signature Scheme v2 and certificate `CN=Android Debug`. Both release APKs correctly fail signature verification because they are unsigned. Neither AAB contains JAR signature entries. The artifact manifest records per-file evidence.
+Both debug APKs verify using APK Signature Scheme v2 with `CN=Android Debug` and the same certificate as 1.1.0. Both release APKs correctly fail signature verification because they are unsigned. Neither AAB contains JAR signature entries. The workspace artifact manifest records exact per-file evidence.
 
-## Limitations
+## Remaining limitations and acceptance steps
 
-- No physical device or emulator was available. Runtime UI, GPS, notification prompt, overlay, browser handoff, package installer, root, LSPosed/LSPatch, and actual Xposed behavior remain unverified.
-- The full debug APK was built without `MAPS_API_KEY`; provide a key for functional Google Maps. FOSS map tiles and place-name geocoding require network access.
-- Debug APKs are development builds, not production releases. Release APK/AAB outputs are unsigned compile-verification artifacts and must not be published as production downloads.
-- The new package has a new preference filename and app data directory; old settings/favorites do not carry over automatically.
-- No production signing key, GitHub production release, tag, or signed production download URL is claimed.
-
-## Remaining release steps
-
-Perform on-device LSPosed acceptance testing, provide an authorized keystore through the documented `Z_SETTER_*` environment variables, rebuild and verify signed artifacts, then tag/publish a production release. Keep all credentials outside Git.
+- No physical device or emulator was available. Runtime UI, map networking, GPS, notification prompts, overlays, root, LSPosed/LSPatch, and actual hooked-app results remain unverified.
+- The Full debug APK intentionally remains keyless; it now explains that state. FOSS map tiles and place-name geocoding require network access.
+- Debug APKs are development builds. Unsigned release APK/AAB outputs are compile-verification artifacts and must not be distributed as production releases.
+- Install the FOSS hotfix, enable its LSPosed scope, force-stop Z Setter and scoped apps, then retry. If it still fails, collect only the bounded `Z Setter:` / `preferenceFileReadable=` LSPosed lines, without coordinates or private app data.
+- Production release still requires an authorized signing key, signed-artifact verification, on-device acceptance, and only then a tagged production release.
