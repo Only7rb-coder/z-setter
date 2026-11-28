@@ -27,8 +27,8 @@ android {
         applicationId 'com.maroroot.zsetter'
         minSdk 27
         targetSdk 35
-        versionCode 9
-        versionName '1.1.1'
+        versionCode 10
+        versionName '1.2.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         buildConfigField 'String', 'CONTROL_PANEL_URL', '"https://only7rb-coder.github.io/zroot-control-center/"'
         buildConfigField 'String', 'UPDATE_REPOSITORY', '"Only7rb-coder/z-setter"'
@@ -114,10 +114,8 @@ dependencies {
     compileOnly 'com.github.deltazefiro:XposedBridge:main-SNAPSHOT'
     implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:4.3'
 
-    fossImplementation 'org.microg.gms:play-services-location:0.3.6.244735'
-    fossImplementation 'org.maplibre.gl:android-sdk:11.8.2'
-    fullImplementation 'com.google.android.gms:play-services-location:21.3.0'
-    fullImplementation 'com.google.android.gms:play-services-maps:19.0.0'
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+    implementation 'com.google.android.gms:play-services-maps:19.0.0'
 
     implementation 'androidx.core:core-ktx:1.15.0'
     implementation 'androidx.core:core-splashscreen:1.0.1'

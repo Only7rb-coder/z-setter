@@ -1,4 +1,18 @@
-# Z Setter 1.1.1 hotfix release notes
+# Z Setter 1.2.0 unified Google Maps development notes
+
+- Version: **1.2.0**, version code **10**
+- Package: **`com.maroroot.zsetter`**
+- Maintainer credit: **MARO_ROOT**
+
+Both retained APK channels now compile the same Google Maps `MapActivity`, Google Play services location APIs, and all four Google map types. The previous MapLibre/microG FOSS implementation has been removed, so the historical `foss` channel name no longer means a FOSS-only map stack.
+
+The start/stop preference commit now runs on `Dispatchers.IO`; buttons are disabled during the write and UI callbacks return to the main thread. This targets the reported interface freeze by removing main-thread preference I/O without reverting the synchronous cross-process write; on-device confirmation is still required.
+
+**A valid Google Maps SDK for Android key is still required in both APKs.** The compile-verification builds produced without `MAPS_API_KEY` are not claimed to render Google Maps. Add the key through untracked `local.properties` or the build environment, register package `com.maroroot.zsetter` and the correct signing-certificate SHA-1 in Google Cloud, then rebuild.
+
+Validation for the unified source: 28 unit-test executions passed, both lint variants reported 0 errors, and both universal debug APK builds returned `BUILD_OK`. No attached device or valid Maps key was available, so tile rendering and the on-device freeze fix remain unverified.
+
+## Z Setter 1.1.1 hotfix release notes
 
 - Version: **1.1.1**
 - Version code: **9**

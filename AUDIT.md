@@ -1,3 +1,11 @@
+# Z Setter 1.2.0 unified-map addendum
+
+Version **1.2.0 (version code 10)** replaces the separate MapLibre and Google Maps activities with one shared Google Maps activity in the main source set. Both flavor channels use Google Play services maps/location dependencies and expose Standard, Satellite, Terrain, and Hybrid map types. The `foss` name is retained only for APK/update-channel compatibility and no longer denotes a MapLibre/microG implementation.
+
+The reported start-action freeze was addressed by moving the synchronous preference `commit()` to `Dispatchers.IO`, disabling start/stop buttons during the write, and performing UI callbacks afterward on the main lifecycle coroutine. Reverse-geocoding already used `Dispatchers.IO` and was not blocking the main thread in the inspected source.
+
+All 28 unit-test executions passed and both lint variants reported 0 errors after unification. The official Android wrapper returned `BUILD_OK` for both universal debug APKs. These compile-verification builds were deliberately made without a Maps key and are not represented as working-map deliverables. A valid `MAPS_API_KEY`, correct Android package/certificate restrictions, and an on-device test are still required to verify tiles and the freeze fix.
+
 # Z Setter 1.1.1 hotfix audit and delivery report
 
 ## Scope and evidence

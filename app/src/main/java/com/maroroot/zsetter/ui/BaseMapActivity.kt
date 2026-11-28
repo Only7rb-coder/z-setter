@@ -309,12 +309,19 @@ abstract class BaseMapActivity : AppCompatActivity() {
             updateStateUi()
             return
         }
-        if (!viewModel.update(start, lat, lon)) {
-            showToast(getString(R.string.error_preferences_save))
-            return
+        binding.startButton.isEnabled = false
+        binding.stopButton.isEnabled = false
+        lifecycleScope.launch {
+            val saved = withContext(Dispatchers.IO) { viewModel.update(start, lat, lon) }
+            if (!saved) {
+                showToast(getString(R.string.error_preferences_save))
+            } else {
+                updateStateUi()
+                onSuccess()
+            }
+            binding.startButton.isEnabled = true
+            binding.stopButton.isEnabled = true
         }
-        updateStateUi()
-        onSuccess()
     }
 
     protected fun updateCoordinateUi() {
